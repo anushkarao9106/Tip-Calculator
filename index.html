@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tip Calculator</title>
+  <style>
+    /* Base: full-height page, centered content, readable font */
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; min-height: 100vh; margin: 0; display: flex; justify-content: center; align-items: center; background: #f0f0f0; padding: 1rem; }
+    /* Card: white box, shadow, rounded corners, max-width for readability */
+    .card { background: #fff; padding: 1.5rem 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); max-width: 360px; width: 100%; }
+    h1 { margin: 0 0 1rem; font-size: 1.5rem; color: #222; }
+    label { display: block; margin-bottom: 0.25rem; font-weight: 500; color: #444; }
+    input, button { font-size: 1rem; }
+    input[type="number"] { width: 100%; padding: 0.5rem; margin-bottom: 0.75rem; border: 1px solid #ccc; border-radius: 6px; }
+    input[type="range"] { width: 100%; margin: 0.5rem 0 1rem; accent-color: #2563eb; }
+    .tip-value { text-align: right; font-weight: 600; color: #2563eb; margin-bottom: 0.5rem; }
+    button { width: 100%; padding: 0.75rem; background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; margin-top: 0.5rem; }
+    button:hover { background: #1d4ed8; }
+    .results { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #eee; }
+    .results p { margin: 0.5rem 0; font-size: 1.1rem; }
+    .results strong { color: #166534; }
+    .error { color: #b91c1c; font-size: 0.9rem; margin-top: 0.5rem; display: none; }
+    .error.visible { display: block; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Tip Calculator</h1>
+    <!-- Bill amount input -->
+    <label for="bill">Bill amount ($)</label>
+    <input type="number" id="bill" placeholder="0.00" min="0" step="0.01">
+    <!-- Tip percentage: number and slider stay in sync -->
+    <label for="tip">Tip (%)</label>
+    <input type="number" id="tip" value="15" min="0" max="100" step="1" style="width: 80px; display: inline-block;">
+    <span class="tip-value" id="tipLabel">15%</span>
+    <input type="range" id="tipSlider" min="0" max="50" value="15">
+    <button type="button" id="calc">Calculate</button>
+    <p id="errorMsg" class="error" role="alert"></p>
+    <!-- Results: tip and total -->
+    <div class="results" id="results">
+      <p>Tip: <strong id="tipOut">$0.00</strong></p>
+      <p>Total: <strong id="totalOut">$0.00</strong></p>
+    </div>
+  </div>
+
+  <script>
+    // Get references to inputs and output elements
+    var billInput = document.getElementById('bill');
+    var tipInput = document.getElementById('tip');
+    var tipSlider = document.getElementById('tipSlider');
+    var tipLabel = document.getElementById('tipLabel');
+    var tipOut = document.getElementById('tipOut');
+    var totalOut = document.getElementById('totalOut');
+    var calcBtn = document.getElementById('calc');
+    var errorMsg = document.getElementById('errorMsg');
+
+    // Keep number input and slider in sync
+    tipInput.addEventListener('input', function () { tipSlider.value = tipInput.value; tipLabel.textContent = tipInput.value + '%'; });
+    tipSlider.addEventListener('input', function () { tipInput.value = tipSlider.value; tipLabel.textContent = tipSlider.value + '%'; });
+
+    // Calculate tip and total when button is clicked (with validation)
+    function calculate() {
+      var bill = parseFloat(billInput.value);
+      var tipPct = parseFloat(tipInput.value);
+      var billEmpty = billInput.value.trim() === '';
+      var tipEmpty = tipInput.value.trim() === '';
+      var billBad = billEmpty || isNaN(bill) || bill < 0;
+      var tipBad = tipEmpty || isNaN(tipPct) || tipPct < 0;
+
+      if (billBad || tipBad) {
+        errorMsg.textContent = 'Please enter a valid bill amount and tip (no empty or negative values).';
+        errorMsg.classList.add('visible');
+        return;
+      }
+      errorMsg.textContent = '';
+      errorMsg.classList.remove('visible');
+      var tipAmount = bill * (tipPct / 100);
+      var total = bill + tipAmount;
+      tipOut.textContent = '$' + tipAmount.toFixed(2);
+      totalOut.textContent = '$' + total.toFixed(2);
+    }
+    calcBtn.addEventListener('click', calculate);
+  </script>
+</body>
+</html>
